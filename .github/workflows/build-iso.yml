@@ -1,4 +1,4 @@
-name: Construir ISO Ubuntu XFCE
+name: Construir ISO TcOS KDE Plasma
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin
 
-      - name: Configurar base Ubuntu + XFCE
+      - name: Configurar base Ubuntu + KDE Plasma (TcOS)
         run: |
           mkdir -p ~/distro && cd ~/distro
           lb config \
@@ -24,20 +24,54 @@ jobs:
             --architectures amd64 \
             --binary-images iso-hybrid \
             --bootloader grub-efi \
+            --iso-application "TcOS-KDE-Plasma" \
+            --iso-volume "TcOS-KDE-Plasma" \
             --bootappend-live "boot=casper quiet splash"
           
           mkdir -p config/package-lists
           echo "ubuntu-standard casper" > config/package-lists/base.list.chroot
-          echo "xfce4 xfce4-goodies lightdm slick-greeter network-manager-gnome firefox" > config/package-lists/desktop.list.chroot
+          echo "kde-plasma-desktop sddm plasma-nm plasma-pa dolphin konsole kate firefox" > config/package-lists/desktop.list.chroot
+
+          mkdir -p config/hooks/live
+          cat << 'EOF' > config/hooks/live/010-tcos-branding.hook.chroot
+          #!/bin/sh
+          set -e
+
+          cat << 'OSREL' > /etc/os-release
+          PRETTY_NAME="TcOS KDE Plasma"
+          NAME="TcOS"
+          VERSION_ID="24.04"
+          VERSION="24.04 (Noble Numbat)"
+          VERSION_CODENAME=noble
+          ID=ubuntu
+          ID_LIKE=debian
+          HOME_URL="https://ubuntu.com"
+          SUPPORT_URL="https://ubuntu.com"
+          BUG_REPORT_URL="https://launchpad.net"
+          UBUNTU_CODENAME=noble
+          LOGO=ubuntu-logo-icon
+          OSREL
+
+          cat << 'LSBREL' > /etc/lsb-release
+          DISTRIB_ID=TcOS
+          DISTRIB_RELEASE=24.04
+          DISTRIB_CODENAME=noble
+          DISTRIB_DESCRIPTION="TcOS KDE Plasma"
+          LSBREL
+
+          echo "TcOS" > /etc/hostname
+          EOF
+          chmod +x config/hooks/live/010-tcos-branding.hook.chroot
 
       - name: Construir la ISO
         run: |
           cd ~/distro
           sudo lb build
+          mv ~/distro/*.iso ~/distro/TcOS-KDE-Plasma.iso
 
       - name: Subir ISO terminada para descargar
         uses: actions/upload-artifact@v4
         with:
-          name: TcOS-XFCE
-          path: ~/distro/*.iso
+          name: TcOS-KDE-Plasma
+          path: ~/distro/TcOS-KDE-Plasma.iso
           retention-days: 5
