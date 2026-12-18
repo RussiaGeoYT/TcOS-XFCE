@@ -1,7 +1,7 @@
 name: Construir ISO Ubuntu XFCE
 
 on:
-  workflow_dispatch: # Te permite iniciarlo manualmente con un botón
+  workflow_dispatch:
 
 jobs:
   build-iso:
@@ -13,7 +13,7 @@ jobs:
       - name: Instalar herramientas de construcción
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin
 
       - name: Configurar base Ubuntu + XFCE
         run: |
@@ -23,6 +23,7 @@ jobs:
             --archive-areas "main restricted universe multiverse" \
             --architectures amd64 \
             --binary-images iso-hybrid \
+            --bootloaders grub-efi \
             --bootappend-live "boot=casper quiet splash"
           
           mkdir -p config/package-lists
@@ -37,6 +38,6 @@ jobs:
       - name: Subir ISO terminada para descargar
         uses: actions/upload-artifact@v4
         with:
-          name: mi-distro-xfce-amd64
+          name: TcOS-XFCE
           path: ~/distro/*.iso
           retention-days: 5
