@@ -1,0 +1,42 @@
+name: Construir ISO Ubuntu XFCE
+
+on:
+  workflow_dispatch: # Te permite iniciarlo manualmente con un botón
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar herramientas de construcción
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso
+
+      - name: Configurar base Ubuntu + XFCE
+        run: |
+          mkdir -p ~/distro && cd ~/distro
+          lb config \
+            --distribution noble \
+            --archive-areas "main restricted universe multiverse" \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --bootappend-live "boot=casper quiet splash"
+          
+          mkdir -p config/package-lists
+          echo "ubuntu-standard casper lupin-casper" > config/package-lists/base.list.chroot
+          echo "xfce4 xfce4-goodies lightdm slick-greeter network-manager-gnome firefox" > config/package-lists/desktop.list.chroot
+
+      - name: Construir la ISO
+        run: |
+          cd ~/distro
+          sudo lb build
+
+      - name: Subir ISO terminada para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: mi-distro-xfce-amd64
+          path: ~/distro/*.iso
+          retention-days: 5
