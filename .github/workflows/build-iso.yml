@@ -26,7 +26,7 @@ jobs:
             --bootappend-live "boot=casper quiet splash"
           
           mkdir -p config/package-lists
-          echo "ubuntu-standard casper lupin-casper" > config/package-lists/base.list.chroot
+          echo "ubuntu-standard casper" > config/package-lists/base.list.chroot
           echo "xfce4 xfce4-goodies lightdm slick-greeter network-manager-gnome firefox" > config/package-lists/desktop.list.chroot
 
       - name: Construir la ISO
