@@ -23,7 +23,7 @@ jobs:
             --archive-areas "main restricted universe multiverse" \
             --architectures amd64 \
             --binary-images iso-hybrid \
-            --bootloaders grub-efi \
+            --bootloader grub-efi \
             --bootappend-live "boot=casper quiet splash"
           
           mkdir -p config/package-lists
