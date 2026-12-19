@@ -13,7 +13,7 @@ jobs:
       - name: Instalar herramientas de construcción
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin syslinux-utils isolinux
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin
 
       - name: Configurar base Ubuntu + KDE Plasma (TcOS)
         run: |
@@ -22,7 +22,7 @@ jobs:
             --distribution noble \
             --archive-areas "main restricted universe multiverse" \
             --architectures amd64 \
-            --binary-images iso-hybrid \
+            --binary-images iso \
             --bootloader grub-efi \
             --iso-application "TcOS-KDE-Plasma" \
             --iso-volume "TcOS-KDE-Plasma" \
